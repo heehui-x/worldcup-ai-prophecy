@@ -1,0 +1,53 @@
+:root {
+  --bg-deep: #050810;
+  --bg-panel: rgba(12, 22, 38, 0.72);
+  --border-glow: rgba(0, 255, 136, 0.35);
+  --neon-green: #00ff88;
+  --neon-cyan: #00d4ff;
+  --neon-gold: #ffd700;
+  --neon-orange: #ff6b35;
+  --text-primary: #f0f6ff;
+  --text-muted: rgba(200, 220, 255, 0.55);
+  --font-display: 'Orbitron', 'PingFang SC', 'Microsoft YaHei', sans-serif;
+  --font-body: 'PingFang SC', 'Microsoft YaHei', system-ui, sans-serif;
+  --radius-lg: 20px;
+  --radius-md: 14px;
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html {
+  font-size: 16px;
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  min-height: 100dvh;
+  font-family: var(--font-body);
+  background: var(--bg-deep);
+  color: var(--text-primary);
+  overflow-x: hidden;
+  -webkit-font-smoothing: antialiased;
+}
+
+#root {
+  min-height: 100dvh;
+}
+
+button {
+  font-family: inherit;
+  cursor: pointer;
+  border: none;
+  background: none;
+}
+
+input {
+  font-family: inherit;
+}

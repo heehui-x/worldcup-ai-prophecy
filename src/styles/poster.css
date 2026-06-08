@@ -1,0 +1,196 @@
+.prophecy-poster {
+  position: relative;
+  padding: 22px 18px 18px;
+  border-radius: 18px;
+  background:
+    linear-gradient(165deg, rgba(18, 10, 8, 0.96) 0%, rgba(28, 16, 10, 0.98) 45%, rgba(10, 18, 28, 0.96) 100%);
+  border: 2px solid rgba(255, 215, 0, 0.45);
+  box-shadow:
+    0 12px 40px rgba(0, 0, 0, 0.45),
+    inset 0 1px 0 rgba(255, 255, 255, 0.06);
+  overflow: hidden;
+}
+
+.prophecy-poster::before {
+  content: '';
+  position: absolute;
+  inset: 8px;
+  border: 1px dashed rgba(255, 107, 53, 0.25);
+  border-radius: 12px;
+  pointer-events: none;
+}
+
+.prophecy-poster__corner {
+  position: absolute;
+  width: 18px;
+  height: 18px;
+  border-color: var(--neon-gold);
+  border-style: solid;
+}
+
+.prophecy-poster__corner--tl { top: 10px; left: 10px; border-width: 2px 0 0 2px; }
+.prophecy-poster__corner--tr { top: 10px; right: 10px; border-width: 2px 2px 0 0; }
+.prophecy-poster__corner--bl { bottom: 10px; left: 10px; border-width: 0 0 2px 2px; }
+.prophecy-poster__corner--br { bottom: 10px; right: 10px; border-width: 0 2px 2px 0; }
+
+.prophecy-poster__header {
+  text-align: center;
+  margin-bottom: 18px;
+}
+
+.prophecy-poster__stamp {
+  display: inline-block;
+  padding: 4px 14px;
+  margin-bottom: 10px;
+  font-size: 0.85rem;
+  font-weight: 800;
+  letter-spacing: 0.2em;
+  color: #fff;
+  background: linear-gradient(135deg, #c62828, #8b0000);
+  border: 2px solid rgba(255, 200, 200, 0.35);
+  border-radius: 4px;
+  transform: rotate(-3deg);
+  box-shadow: 0 4px 12px rgba(198, 40, 40, 0.4);
+}
+
+.prophecy-poster__title {
+  font-family: var(--font-display);
+  font-size: 1rem;
+  letter-spacing: 0.08em;
+  color: var(--neon-gold);
+}
+
+.prophecy-poster__meta {
+  margin-top: 6px;
+  font-size: 0.68rem;
+  color: var(--text-muted);
+  letter-spacing: 0.06em;
+}
+
+.prophecy-poster__match {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 14px 12px;
+  margin-bottom: 14px;
+  border-radius: 12px;
+  background: rgba(0, 255, 136, 0.06);
+  border: 1px solid rgba(0, 255, 136, 0.15);
+}
+
+.prophecy-poster__team {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.82rem;
+  font-weight: 600;
+}
+
+.prophecy-poster__flag {
+  font-size: 1.8rem;
+}
+
+.prophecy-poster__vs {
+  font-family: var(--font-display);
+  font-size: 0.75rem;
+  font-weight: 800;
+  color: var(--neon-orange);
+}
+
+.prophecy-poster__bet {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin-bottom: 16px;
+}
+
+.prophecy-poster__bet-row {
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  font-size: 0.78rem;
+}
+
+.prophecy-poster__bet-label {
+  display: block;
+  margin-bottom: 4px;
+  font-size: 0.62rem;
+  color: var(--text-muted);
+  letter-spacing: 0.08em;
+}
+
+.prophecy-poster__bet-punish {
+  color: var(--neon-orange);
+}
+
+.prophecy-poster__quote {
+  position: relative;
+  padding: 16px 14px;
+  margin-bottom: 16px;
+  border-radius: 12px;
+  background: rgba(0, 212, 255, 0.06);
+  border-left: 3px solid var(--neon-cyan);
+  font-size: 0.88rem;
+  line-height: 1.75;
+  color: rgba(240, 246, 255, 0.92);
+}
+
+.prophecy-poster__quote-mark {
+  color: var(--neon-cyan);
+  font-size: 1.2rem;
+  font-weight: 700;
+}
+
+.prophecy-poster__footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.prophecy-poster__confidence {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  font-size: 0.68rem;
+  color: var(--text-muted);
+}
+
+.prophecy-poster__confidence strong {
+  font-family: var(--font-display);
+  font-size: 1.4rem;
+  color: var(--neon-green);
+}
+
+.prophecy-poster__qr {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.68rem;
+  color: var(--text-muted);
+}
+
+.prophecy-poster__qr-box {
+  width: 52px;
+  height: 52px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 8px;
+  background: #fff;
+  color: #111;
+  font-family: var(--font-display);
+  font-size: 0.65rem;
+  font-weight: 800;
+}
+
+.prophecy-poster__disclaimer {
+  margin-top: 12px;
+  font-size: 0.62rem;
+  text-align: center;
+  color: rgba(200, 220, 255, 0.35);
+}

@@ -1,18 +1,25 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { BackgroundEffects } from '../components/BackgroundEffects';
+import { LanguageSwitcher } from '../components/LanguageSwitcher';
 import { MatchSelector } from '../components/MatchSelector';
 import { PredictionPicker } from '../components/PredictionPicker';
 import { PunishmentPicker } from '../components/PunishmentPicker';
 import { ResultSheet } from '../components/ResultSheet';
-import { TONIGHT_MATCHES } from '../data/matches';
+import { StepProgress } from '../components/StepProgress';
+import { WorldCup2026Logo } from '../components/WorldCup2026Logo';
 import { PUNISHMENT_OPTIONS, type PunishmentId } from '../data/punishments';
+import { useTranslation } from '../i18n';
+import { useSchedule } from '../hooks/useSchedule';
 import { generateProphecy } from '../services/prophecy';
 import type { PredictionSide, ProphecyResult } from '../types';
 import { getPredictionLabel } from '../utils/predictionLabel';
 import '../styles/home.css';
 
 export function HomePage() {
-  const [selectedMatchId, setSelectedMatchId] = useState(TONIGHT_MATCHES[0].id);
+  const { t, fmt, locale, scheduleLabel } = useTranslation();
+  const { matches, loading: scheduleLoading, source: scheduleSource, labelKey } = useSchedule();
+
+  const [selectedMatchId, setSelectedMatchId] = useState('');
   const [prediction, setPrediction] = useState<PredictionSide | null>(null);
   const [punishmentId, setPunishmentId] = useState<PunishmentId>(PUNISHMENT_OPTIONS[0].id);
   const [customPunishment, setCustomPunishment] = useState('');
@@ -20,24 +27,34 @@ export function HomePage() {
   const [result, setResult] = useState<ProphecyResult | null>(null);
   const [showResult, setShowResult] = useState(false);
 
+  useEffect(() => {
+    if (matches.length === 0) return;
+    setSelectedMatchId((current) =>
+      current && matches.some((m) => m.id === current) ? current : matches[0].id,
+    );
+  }, [matches]);
+
   const selectedMatch = useMemo(
-    () => TONIGHT_MATCHES.find((m) => m.id === selectedMatchId) ?? TONIGHT_MATCHES[0],
-    [selectedMatchId],
+    () => matches.find((m) => m.id === selectedMatchId) ?? matches[0],
+    [matches, selectedMatchId],
   );
 
   const punishmentLabel = useMemo(() => {
     if (punishmentId === 'custom') {
-      return customPunishment.trim() || '自定义惩罚';
+      return customPunishment.trim() || t.punishment.customDefault;
     }
-    return PUNISHMENT_OPTIONS.find((p) => p.id === punishmentId)?.label ?? '';
-  }, [punishmentId, customPunishment]);
+    return t.punishment[punishmentId];
+  }, [punishmentId, customPunishment, t]);
 
   const canGenerate =
+    Boolean(selectedMatch) &&
     prediction !== null &&
     (punishmentId !== 'custom' || customPunishment.trim().length >= 2);
 
+  const currentStep: 1 | 2 | 3 = prediction === null ? 2 : 3;
+
   const handleGenerate = async () => {
-    if (!canGenerate || prediction === null) return;
+    if (!canGenerate || prediction === null || !selectedMatch) return;
 
     setIsGenerating(true);
     setShowResult(false);
@@ -47,6 +64,8 @@ export function HomePage() {
         match: selectedMatch,
         prediction,
         punishment: punishmentLabel,
+        locale,
+        t,
       });
       setResult(prophecy);
       setShowResult(true);
@@ -55,122 +74,127 @@ export function HomePage() {
     }
   };
 
+  const resetSelections = () => setShowResult(false);
+
+  const scheduleStatusLabel = labelKey
+    ? scheduleLabel(labelKey)
+    : scheduleLoading
+      ? t.schedule.loading
+      : null;
+
   return (
     <div className="home">
+      <LanguageSwitcher />
       <BackgroundEffects />
 
       <header className="home__hero">
+        <div className="home__hero-bg" aria-hidden="true">26</div>
+        <WorldCup2026Logo size={160} />
         <div className="home__hero-tag">
           <span className="home__pulse" />
-          2026 FIFA WORLD CUP · AI PROPHECY
+          {t.hero.live}
         </div>
         <h1 className="home__title">
-          <span className="home__title-line">天台</span>
-          <span className="home__title-accent">军令状</span>
+          <span className="home__title-line">{t.hero.title}</span>
+          <span className="home__title-accent">{t.hero.titleAccent}</span>
         </h1>
-        <p className="home__desc">
-          神棍式 AI 预测 · 输了就认 · 赢了发朋友圈
-        </p>
-        <div className="home__trophy-row">
-          <span>🏆</span>
-          <span className="home__trophy-divider" />
-          <span>⚽</span>
-          <span className="home__trophy-divider" />
-          <span>🔮</span>
-        </div>
+        <p className="home__desc">{t.hero.desc}</p>
       </header>
+
+      <StepProgress current={currentStep} />
 
       <main className="home__main">
         <MatchSelector
-          matches={TONIGHT_MATCHES}
+          matches={matches}
           selectedId={selectedMatchId}
+          loading={scheduleLoading}
+          scheduleSource={scheduleSource}
+          scheduleLabel={scheduleStatusLabel}
           onSelect={(id) => {
             setSelectedMatchId(id);
-            setShowResult(false);
+            resetSelections();
           }}
         />
 
-        <PredictionPicker
-          match={selectedMatch}
-          selected={prediction}
-          onSelect={(side) => {
-            setPrediction(side);
-            setShowResult(false);
-          }}
-        />
+        {selectedMatch && (
+          <>
+            <PredictionPicker
+              match={selectedMatch}
+              selected={prediction}
+              onSelect={(side) => {
+                setPrediction(side);
+                resetSelections();
+              }}
+            />
 
-        <PunishmentPicker
-          selectedId={punishmentId}
-          customText={customPunishment}
-          onSelect={(id) => {
-            setPunishmentId(id);
-            setShowResult(false);
-          }}
-          onCustomChange={(text) => {
-            setCustomPunishment(text);
-            setShowResult(false);
-          }}
-        />
+            <PunishmentPicker
+              selectedId={punishmentId}
+              customText={customPunishment}
+              onSelect={(id) => {
+                setPunishmentId(id);
+                resetSelections();
+              }}
+              onCustomChange={(text) => {
+                setCustomPunishment(text);
+                resetSelections();
+              }}
+            />
 
-        <section className="home__summary">
-          <div className="summary-card">
-            <span className="summary-card__label">当前军令</span>
-            <p className="summary-card__text">
-              我押{' '}
-              <strong>
-                {prediction !== null
-                  ? getPredictionLabel(selectedMatch, prediction)
-                  : '???'}
-              </strong>
-              ，输了就{' '}
-              <strong className="summary-card__punish">{punishmentLabel || '???'}</strong>
-            </p>
-          </div>
-        </section>
-
-        <button
-          type="button"
-          className={`generate-btn ${isGenerating ? 'generate-btn--loading' : ''}`}
-          disabled={!canGenerate || isGenerating}
-          onClick={handleGenerate}
-        >
-          <span className="generate-btn__glow" />
-          <span className="generate-btn__content">
-            {isGenerating ? (
-              <>
-                <span className="generate-btn__spinner" />
-                神棍正在通灵…
-              </>
-            ) : (
-              <>
-                <span className="generate-btn__icon">🔮</span>
-                开启神棍预测 · 生成军令状
-              </>
-            )}
-          </span>
-        </button>
-
-        {result && prediction !== null && (
-          <ResultSheet
-            open={showResult}
-            match={selectedMatch}
-            prediction={prediction}
-            punishment={punishmentLabel}
-            result={result}
-            onClose={() => setShowResult(false)}
-            onRegenerate={handleGenerate}
-          />
+            <section className="home__summary">
+              <div className="summary-card">
+                <span className="summary-card__label">{t.summary.label}</span>
+                <p className="summary-card__text">
+                  {fmt(t.summary.template, {
+                    pick:
+                      prediction !== null
+                        ? getPredictionLabel(selectedMatch, prediction, t, locale)
+                        : t.summary.unknown,
+                    forfeit: punishmentLabel || t.summary.unknown,
+                  })}
+                </p>
+              </div>
+            </section>
+          </>
         )}
       </main>
 
-      <footer className="home__footer">
-        <div className="home__qr-placeholder">
-          <div className="home__qr-box">
-            <span>QR</span>
-          </div>
-          <p>扫码体验 · 分享你的天台时刻</p>
+      {selectedMatch && !showResult && (
+        <div className="home__sticky-bar">
+          <button
+            type="button"
+            className={`generate-btn ${isGenerating ? 'generate-btn--loading' : ''}`}
+            disabled={!canGenerate || isGenerating || scheduleLoading}
+            onClick={handleGenerate}
+          >
+            <span className="generate-btn__shine" />
+            <span className="generate-btn__content">
+              {isGenerating ? (
+                <>
+                  <span className="generate-btn__spinner" />
+                  {t.cta.generating}
+                </>
+              ) : (
+                <>
+                  <span className="generate-btn__icon">✦</span>
+                  {t.cta.generate}
+                </>
+              )}
+            </span>
+          </button>
         </div>
-      </footer>
+      )}
+
+      {result && prediction !== null && (
+        <ResultSheet
+          open={showResult}
+          match={selectedMatch}
+          prediction={prediction}
+          punishment={punishmentLabel}
+          result={result}
+          onClose={() => setShowResult(false)}
+          onRegenerate={handleGenerate}
+        />
+      )}
     </div>
   );
 }

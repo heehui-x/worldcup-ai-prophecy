@@ -1,6 +1,7 @@
 export interface Team {
   id: string;
   name: string;
+  iso2: string;
   flag: string;
   code: string;
 }
@@ -10,7 +11,9 @@ export interface Match {
   home: Team;
   away: Team;
   kickoff: string;
+  kickoffAt?: string;
   group: string;
+  venue?: string;
 }
 
 export type PredictionSide = 'home' | 'draw' | 'away';

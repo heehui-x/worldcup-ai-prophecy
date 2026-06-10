@@ -1,13 +1,29 @@
-import type { Match, PredictionSide } from '../types';
+import type { TranslationDict } from '../i18n/types';
+import type { Locale } from '../i18n/types';
+import type { Match, PredictionSide, Team } from '../types';
+import { translateTeamName } from '../i18n/teams';
 
-export function getPredictionLabel(match: Match, side: PredictionSide): string {
-  if (side === 'home') return `${match.home.name} 胜`;
-  if (side === 'away') return `${match.away.name} 胜`;
-  return '平局';
+export function getLocalizedTeamName(team: Team, locale: Locale): string {
+  return translateTeamName(team.name, locale);
 }
 
-export function getPredictedTeamName(match: Match, side: PredictionSide): string {
-  if (side === 'home') return match.home.name;
-  if (side === 'away') return match.away.name;
-  return '双方';
+export function getPredictionLabel(
+  match: Match,
+  side: PredictionSide,
+  t: TranslationDict,
+  locale: Locale,
+): string {
+  if (side === 'home') {
+    return t.prediction.homeWin.replace('{{team}}', getLocalizedTeamName(match.home, locale));
+  }
+  if (side === 'away') {
+    return t.prediction.awayWin.replace('{{team}}', getLocalizedTeamName(match.away, locale));
+  }
+  return t.prediction.draw;
+}
+
+export function getPredictedTeamName(match: Match, side: PredictionSide, locale: Locale): string {
+  if (side === 'home') return getLocalizedTeamName(match.home, locale);
+  if (side === 'away') return getLocalizedTeamName(match.away, locale);
+  return 'Draw';
 }

@@ -1,25 +1,27 @@
 import type { Match } from '../types';
 
-export const TONIGHT_MATCHES: Match[] = [
+export const FALLBACK_MATCHES: Match[] = [
   {
     id: 'mex-zaf',
-    home: { id: 'mex', name: '墨西哥', flag: '🇲🇽', code: 'MEX' },
-    away: { id: 'zaf', name: '南非', flag: '🇿🇦', code: 'ZAF' },
-    kickoff: '今晚 21:00',
-    group: 'A 组',
+    home: { id: 'mex', name: 'Mexico', iso2: 'MX', flag: '🇲🇽', code: 'MX' },
+    away: { id: 'zaf', name: 'South Africa', iso2: 'ZA', flag: '🇿🇦', code: 'ZA' },
+    kickoff: '21:00',
+    group: 'Group A',
   },
   {
     id: 'kor-mar',
-    home: { id: 'kor', name: '韩国', flag: '🇰🇷', code: 'KOR' },
-    away: { id: 'mar', name: '摩洛哥', flag: '🇲🇦', code: 'MAR' },
-    kickoff: '今晚 23:30',
-    group: 'B 组',
+    home: { id: 'kor', name: 'Korea Republic', iso2: 'KR', flag: '🇰🇷', code: 'KR' },
+    away: { id: 'mar', name: 'Morocco', iso2: 'MA', flag: '🇲🇦', code: 'MA' },
+    kickoff: '23:30',
+    group: 'Group B',
   },
   {
     id: 'bra-arg',
-    home: { id: 'bra', name: '巴西', flag: '🇧🇷', code: 'BRA' },
-    away: { id: 'arg', name: '阿根廷', flag: '🇦🇷', code: 'ARG' },
-    kickoff: '明晨 03:00',
-    group: 'H 组',
+    home: { id: 'bra', name: 'Brazil', iso2: 'BR', flag: '🇧🇷', code: 'BR' },
+    away: { id: 'arg', name: 'Argentina', iso2: 'AR', flag: '🇦🇷', code: 'AR' },
+    kickoff: '03:00',
+    group: 'Group H',
   },
 ];
+
+export const TONIGHT_MATCHES = FALLBACK_MATCHES;

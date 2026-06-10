@@ -1,4 +1,7 @@
 import type { Match, PredictionSide } from '../types';
+import { useTranslation } from '../i18n';
+import { getPredictionLabel } from '../utils/predictionLabel';
+import { FlagIcon } from './FlagIcon';
 import '../styles/prediction-picker.css';
 
 interface PredictionPickerProps {
@@ -8,18 +11,30 @@ interface PredictionPickerProps {
 }
 
 export function PredictionPicker({ match, selected, onSelect }: PredictionPickerProps) {
-  const options: { side: PredictionSide; label: string; sub: string; flag?: string }[] = [
-    { side: 'home', label: `${match.home.name} 胜`, sub: '主队狂飙', flag: match.home.flag },
-    { side: 'draw', label: '平局', sub: '玄学守恒' },
-    { side: 'away', label: `${match.away.name} 胜`, sub: '客队逆袭', flag: match.away.flag },
+  const { t, locale } = useTranslation();
+
+  const options: { side: PredictionSide; label: string; sub: string; iso2?: string }[] = [
+    {
+      side: 'home',
+      label: getPredictionLabel(match, 'home', t, locale),
+      sub: t.prediction.homeSub,
+      iso2: match.home.iso2,
+    },
+    { side: 'draw', label: t.prediction.draw, sub: t.prediction.drawSub },
+    {
+      side: 'away',
+      label: getPredictionLabel(match, 'away', t, locale),
+      sub: t.prediction.awaySub,
+      iso2: match.away.iso2,
+    },
   ];
 
   return (
     <section className="panel prediction-picker">
       <header className="panel__header">
-        <span className="panel__badge">STEP 02</span>
-        <h2 className="panel__title">押注赛果</h2>
-        <p className="panel__subtitle">Where does your gut point?</p>
+        <span className="panel__badge">{t.steps.step} 02</span>
+        <h2 className="panel__title">{t.steps.pickResult}</h2>
+        <p className="panel__subtitle">{t.steps.pickResultSub}</p>
       </header>
 
       <div className="prediction-picker__grid">
@@ -32,7 +47,9 @@ export function PredictionPicker({ match, selected, onSelect }: PredictionPicker
               className={`prediction-chip ${active ? 'prediction-chip--active' : ''}`}
               onClick={() => onSelect(opt.side)}
             >
-              {opt.flag && <span className="prediction-chip__flag">{opt.flag}</span>}
+              {opt.iso2 && (
+                <FlagIcon iso2={opt.iso2} size={28} className="prediction-chip__flag-img" />
+              )}
               <span className="prediction-chip__label">{opt.label}</span>
               <span className="prediction-chip__sub">{opt.sub}</span>
             </button>

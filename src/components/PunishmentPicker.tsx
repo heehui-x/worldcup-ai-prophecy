@@ -1,4 +1,5 @@
 import { PUNISHMENT_OPTIONS, type PunishmentId } from '../data/punishments';
+import { useTranslation } from '../i18n';
 import '../styles/punishment-picker.css';
 
 interface PunishmentPickerProps {
@@ -14,12 +15,14 @@ export function PunishmentPicker({
   onSelect,
   onCustomChange,
 }: PunishmentPickerProps) {
+  const { t } = useTranslation();
+
   return (
     <section className="panel punishment-picker">
       <header className="panel__header">
-        <span className="panel__badge">STEP 03</span>
-        <h2 className="panel__title">立下军令状</h2>
-        <p className="panel__subtitle">Lose the bet, pay the price</p>
+        <span className="panel__badge">{t.steps.step} 03</span>
+        <h2 className="panel__title">{t.steps.pickForfeit}</h2>
+        <p className="panel__subtitle">{t.steps.pickForfeitSub}</p>
       </header>
 
       <div className="punishment-picker__grid">
@@ -33,7 +36,7 @@ export function PunishmentPicker({
               onClick={() => onSelect(item.id)}
             >
               <span className="punishment-chip__emoji">{item.emoji}</span>
-              <span className="punishment-chip__label">{item.label}</span>
+              <span className="punishment-chip__label">{t.punishment[item.id]}</span>
             </button>
           );
         })}
@@ -44,7 +47,7 @@ export function PunishmentPicker({
           <input
             type="text"
             className="punishment-picker__input"
-            placeholder="输入你的专属惩罚，越狠越好…"
+            placeholder={t.punishment.customPlaceholder}
             value={customText}
             onChange={(e) => onCustomChange(e.target.value)}
             maxLength={40}

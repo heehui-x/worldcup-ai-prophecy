@@ -1,5 +1,7 @@
 import type { Match, PredictionSide, ProphecyResult } from '../types';
-import { getPredictionLabel } from '../utils/predictionLabel';
+import { useTranslation } from '../i18n';
+import { WorldCup2026Logo } from './WorldCup2026Logo';
+import { FlagIcon } from './FlagIcon';
 import '../styles/poster.css';
 
 interface ProphecyPosterProps {
@@ -7,10 +9,11 @@ interface ProphecyPosterProps {
   prediction: PredictionSide;
   punishment: string;
   result: ProphecyResult;
+  pickLabel: string;
 }
 
-export function ProphecyPoster({ match, prediction, punishment, result }: ProphecyPosterProps) {
-  const pickLabel = getPredictionLabel(match, prediction);
+export function ProphecyPoster({ match, punishment, result, pickLabel }: ProphecyPosterProps) {
+  const { t, teamName, groupLabel } = useTranslation();
 
   return (
     <article className="prophecy-poster" id="prophecy-poster">
@@ -20,30 +23,33 @@ export function ProphecyPoster({ match, prediction, punishment, result }: Prophe
       <div className="prophecy-poster__corner prophecy-poster__corner--br" />
 
       <header className="prophecy-poster__header">
-        <span className="prophecy-poster__stamp">军令状</span>
-        <h3 className="prophecy-poster__title">天台神棍 · 赛事预言书</h3>
-        <p className="prophecy-poster__meta">2026 FIFA WORLD CUP · {match.group}</p>
+        <div className="prophecy-poster__logo-wrap">
+          <WorldCup2026Logo size={88} showTitle={false} />
+        </div>
+        <span className="prophecy-poster__stamp">{t.poster.stamp}</span>
+        <h3 className="prophecy-poster__title">{t.poster.title}</h3>
+        <p className="prophecy-poster__meta">{t.common.fifaWorldCup} · {groupLabel(match.group)}</p>
       </header>
 
       <div className="prophecy-poster__match">
         <div className="prophecy-poster__team">
-          <span className="prophecy-poster__flag">{match.home.flag}</span>
-          <span>{match.home.name}</span>
+          <FlagIcon iso2={match.home.iso2} size={36} className="prophecy-poster__flag-img" />
+          <span>{teamName(match.home.name)}</span>
         </div>
-        <div className="prophecy-poster__vs">VS</div>
+        <div className="prophecy-poster__vs">{t.common.vs}</div>
         <div className="prophecy-poster__team">
-          <span className="prophecy-poster__flag">{match.away.flag}</span>
-          <span>{match.away.name}</span>
+          <FlagIcon iso2={match.away.iso2} size={36} className="prophecy-poster__flag-img" />
+          <span>{teamName(match.away.name)}</span>
         </div>
       </div>
 
       <div className="prophecy-poster__bet">
         <div className="prophecy-poster__bet-row">
-          <span className="prophecy-poster__bet-label">押注</span>
+          <span className="prophecy-poster__bet-label">{t.poster.pick}</span>
           <strong>{pickLabel}</strong>
         </div>
         <div className="prophecy-poster__bet-row">
-          <span className="prophecy-poster__bet-label">惩罚</span>
+          <span className="prophecy-poster__bet-label">{t.poster.forfeit}</span>
           <strong className="prophecy-poster__bet-punish">{punishment}</strong>
         </div>
       </div>
@@ -56,16 +62,16 @@ export function ProphecyPoster({ match, prediction, punishment, result }: Prophe
 
       <footer className="prophecy-poster__footer">
         <div className="prophecy-poster__confidence">
-          <span>神棍置信度</span>
+          <span>{t.poster.confidence}</span>
           <strong>{result.confidence}%</strong>
         </div>
         <div className="prophecy-poster__qr">
-          <div className="prophecy-poster__qr-box">QR</div>
-          <span>扫码立字据</span>
+          <div className="prophecy-poster__qr-box">{t.common.qr}</div>
+          <span>{t.poster.scan}</span>
         </div>
       </footer>
 
-      <p className="prophecy-poster__disclaimer">* 本预测纯属娱乐，输了请自觉履行军令</p>
+      <p className="prophecy-poster__disclaimer">{t.poster.disclaimer}</p>
     </article>
   );
 }

@@ -22,9 +22,13 @@
 }
 
 .prediction-chip--active {
-  border-color: var(--neon-cyan);
-  background: rgba(0, 212, 255, 0.1);
-  box-shadow: 0 0 20px rgba(0, 212, 255, 0.15);
+  border-color: rgba(94, 158, 255, 0.6);
+  background: rgba(94, 158, 255, 0.12);
+  box-shadow: 0 0 24px rgba(94, 158, 255, 0.15);
+}
+
+.prediction-chip__flag-img {
+  border-radius: 3px;
 }
 
 .prediction-chip__flag {

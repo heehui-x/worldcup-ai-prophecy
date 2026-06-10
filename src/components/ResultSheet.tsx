@@ -1,6 +1,10 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useMemo, useRef } from 'react';
+import { createPortal } from 'react-dom';
 import type { Match, PredictionSide, ProphecyResult } from '../types';
+import { useTranslation } from '../i18n';
+import { getPredictionLabel } from '../utils/predictionLabel';
 import { ProphecyPoster } from './ProphecyPoster';
+import { SharePanel } from './SharePanel';
 import '../styles/result-sheet.css';
 
 interface ResultSheetProps {
@@ -22,41 +26,61 @@ export function ResultSheet({
   onClose,
   onRegenerate,
 }: ResultSheetProps) {
-  const sheetRef = useRef<HTMLElement>(null);
+  const { t, locale, fmt } = useTranslation();
+  const scrollRef = useRef<HTMLDivElement>(null);
+
+  const pickLabel = useMemo(
+    () => getPredictionLabel(match, prediction, t, locale),
+    [match, prediction, t, locale],
+  );
+
+  const shareTitle = `${t.hero.title} ${t.hero.titleAccent}`;
+  const shareText = fmt(t.summary.template, { pick: pickLabel, forfeit: punishment });
 
   useEffect(() => {
-    if (open) {
-      sheetRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
-    }
-  }, [open, result]);
+    if (!open) return;
+    document.body.style.overflow = 'hidden';
+    return () => {
+      document.body.style.overflow = '';
+    };
+  }, [open]);
 
   if (!open) return null;
 
-  return (
-    <section className="result-sheet" ref={sheetRef} aria-live="polite">
-      <div className="result-sheet__header">
-        <h2 className="result-sheet__title">🔮 神棍预言已生成</h2>
-        <button type="button" className="result-sheet__close" onClick={onClose}>
-          收起
-        </button>
-      </div>
+  return createPortal(
+    <div className="result-modal" role="dialog" aria-modal="true" aria-labelledby="result-modal-title">
+      <button type="button" className="result-modal__backdrop" onClick={onClose} aria-label={t.result.close} />
 
-      <ProphecyPoster
-        match={match}
-        prediction={prediction}
-        punishment={punishment}
-        result={result}
-      />
+      <div className="result-modal__frame">
+        <header className="result-modal__header">
+          <div>
+            <p className="result-modal__eyebrow">{t.common.fifaWorldCup}</p>
+            <h2 id="result-modal-title" className="result-modal__title">{t.result.title}</h2>
+          </div>
+          <button type="button" className="result-modal__close" onClick={onClose}>
+            ✕
+          </button>
+        </header>
 
-      <div className="result-sheet__actions">
-        <button type="button" className="result-sheet__btn result-sheet__btn--ghost" onClick={onRegenerate}>
-          再算一卦
-        </button>
-        <button type="button" className="result-sheet__btn result-sheet__btn--primary" onClick={onClose}>
-          截图发朋友圈
-        </button>
+        <div className="result-modal__scroll" ref={scrollRef}>
+          <ProphecyPoster
+            match={match}
+            prediction={prediction}
+            punishment={punishment}
+            result={result}
+            pickLabel={pickLabel}
+          />
+
+          <button type="button" className="result-modal__regen" onClick={onRegenerate}>
+            ↻ {t.result.regenerate}
+          </button>
+        </div>
+
+        <div className="result-modal__dock">
+          <SharePanel shareTitle={shareTitle} shareText={shareText} prominent />
+        </div>
       </div>
-      <p className="result-sheet__hint">长按上方军令状保存图片 · 猜错请自觉兑现惩罚</p>
-    </section>
+    </div>,
+    document.body,
   );
 }

@@ -1,0 +1,82 @@
+.step-progress {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 4px;
+  padding: 16px 4px 8px;
+}
+
+.step-progress__item {
+  position: relative;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.step-progress__dot {
+  width: 36px;
+  height: 36px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  font-family: var(--font-display);
+  font-size: 0.85rem;
+  font-weight: 800;
+  color: var(--text-muted);
+  background: rgba(255, 255, 255, 0.04);
+  border: 1.5px solid var(--border-subtle);
+  transition: all 0.3s ease;
+}
+
+.step-progress__label {
+  font-size: 0.62rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+  text-align: center;
+  line-height: 1.2;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.step-progress__line {
+  position: absolute;
+  top: 18px;
+  left: calc(50% + 22px);
+  width: calc(100% - 44px);
+  height: 2px;
+  background: var(--border-subtle);
+  z-index: -1;
+}
+
+.step-progress__item--active .step-progress__dot {
+  color: #030305;
+  background: linear-gradient(135deg, var(--pitch-green), #bfff00);
+  border-color: transparent;
+  box-shadow: 0 0 24px rgba(57, 255, 20, 0.45);
+}
+
+.step-progress__item--active .step-progress__label {
+  color: var(--text-primary);
+}
+
+.step-progress__item--done .step-progress__dot {
+  color: var(--pitch-green);
+  background: rgba(57, 255, 20, 0.12);
+  border-color: rgba(57, 255, 20, 0.35);
+}
+
+.step-progress__item--done .step-progress__line {
+  background: linear-gradient(90deg, rgba(57, 255, 20, 0.5), var(--border-subtle));
+}
+
+.step-progress__item:last-child .step-progress__line {
+  display: none;
+}
